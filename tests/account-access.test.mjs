@@ -38,7 +38,7 @@ test('duplicate signup offers login and recovery without creating or announcing 
   $('#signup').click();await tick();assert.equal(calls,1);
   $('#recover-password').click();await tick();
   assert.equal(recoveryRequest.email,'existing@example.test');
-  assert.equal(recoveryRequest.options.redirectTo,'https://diario.palavrasdouniverso.com/recuperar-senha/');
+  assert.equal(recoveryRequest.options.redirectTo,'https://diario.palavrasdouniverso.com/');
   assert.match($('#auth-notice').textContent,/receberá um link/);
   assert.equal($('#recover-password').disabled,true);
   $('#auth-email').value='other@example.test';$('#auth-email').dispatchEvent(new window.Event('input'));

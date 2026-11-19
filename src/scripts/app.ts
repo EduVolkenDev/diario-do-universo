@@ -1,4 +1,3 @@
-import { connectPlatformSession } from './platform-session';
 import { createEntry, deleteEntry, entryLabels, listEntries, type Entry, type EntryType } from '../lib/entries';
 import { supabase } from '../lib/supabase-browser';
 import { addReflection, listReflections } from '../lib/reflections';
@@ -431,45 +430,33 @@ signout?.addEventListener('click', async () => {
   });
 });
 
-let platformReady = false;
-let pendingAuthState: (() => void) | null = null;
-
 if (!supabase) {
   showNotice('A conexão segura ainda não foi configurada neste ambiente. Copie .env.example para .env.local e adicione a chave publicável do Supabase.', authNotice);
   authPanel?.removeAttribute('hidden');
 } else {
   supabase.auth.onAuthStateChange((_event, session) => {
-    const applySession = () => {
-      if (session) {
-        const changed = ownerId !== session.user.id;
-        if (changed) {
-          if (ownerId) { if (title) title.value = ''; if (body) body.value = ''; entryRetry = null; }
-          entries = []; reflections = []; entriesError = reflectionsError = ''; requestVersion++;
-        }
-        ownerId = session.user.id;
-        setSignedIn(session.user.email);
-        if (changed || _event === 'INITIAL_SESSION') {
-          loading = true;
-          render();
-          // Leave the auth callback before making authenticated API requests.
-          window.setTimeout(() => void refreshEntries(), 0);
-        }
-      } else setSignedOut();
-      accountAccess.handleSession(_event, session?.user.id ?? null);
-      pduImport.handleOwner(session?.user.id ?? null);
-    };
-    if (platformReady) applySession();
-    else pendingAuthState = applySession;
+    if (session) {
+      const changed = ownerId !== session.user.id;
+      if (changed) {
+        if (ownerId) { if (title) title.value = ''; if (body) body.value = ''; entryRetry = null; }
+        entries = []; reflections = []; entriesError = reflectionsError = ''; requestVersion++;
+      }
+      ownerId = session.user.id;
+      setSignedIn(session.user.email);
+      if (changed || _event === 'INITIAL_SESSION') {
+        loading = true;
+        render();
+        // Leave the auth callback before making authenticated API requests.
+        window.setTimeout(() => void refreshEntries(), 0);
+      }
+    } else setSignedOut();
+    accountAccess.handleSession(_event, session?.user.id ?? null);
+    pduImport.handleOwner(session?.user.id ?? null);
   });
 }
 
 document.querySelectorAll<HTMLElement>('[data-garden-filter]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.gardenFilter === 'all')));
 window.addEventListener('beforeunload', event => { if (body?.value.trim() || savingEntry) event.preventDefault(); });
 
-void connectPlatformSession(supabase).finally(() => {
-  platformReady = true;
-  pendingAuthState?.();
-  pendingAuthState = null;
-});
 updateComposer();
 render();
