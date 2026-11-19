@@ -16,7 +16,7 @@ registerHooks({
     }
     if (new URL(url).pathname.endsWith('.ts')) {
       const source = readFileSync(new URL(url), 'utf8');
-      return { format: 'module', shortCircuit: true, source: stripTypeScriptTypes(source) };
+      return { format: 'module', shortCircuit: true, source: stripTypeScriptTypes(source.replaceAll('import.meta.env.DEV', 'false')) };
     }
     return next(url, context);
   },
