@@ -74,6 +74,7 @@ const entryTypes = [
       <section id="auth-panel" class="card auth-panel" hidden aria-labelledby="auth-title">
         <div class="auth-heading"><span class="label">seu espaço pessoal</span><h2 id="auth-title">Entre para guardar seus sinais</h2></div>
         <p class="auth-copy">Uma conta independente para o Diário do Universo — sem depender do Palavras do Universo.</p>
+        <p><a class="primary-button" href={`https://palavrasdouniverso.com/auth/diario?return=${encodeURIComponent(Astro.url.pathname === '/importar/' || Astro.url.pathname === '/importar' ? '/importar/' : '/')}`}>Entrar com Palavras do Universo</a></p>
         <form id="auth-form">
           <label for="auth-email">Seu email</label>
           <input id="auth-email" type="email" autocomplete="email" required placeholder="voce@exemplo.com" />
